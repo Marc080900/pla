@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pla Guai</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; background-color: #f0f2f5; margin: 0; padding: 20px; }
+        .pantalla { background: white; padding: 40px; border-radius: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 100%; max-width: 400px; text-align: center; border: 1px solid #e1e4e8; }
+        .btn-main { background: #6200ea; color: white; border: none; padding: 15px 30px; border-radius: 50px; font-weight: bold; cursor: pointer; transition: 0.3s; width: 100%; margin: 10px 0; }
+        .btn-main:hover { background: #4500b5; }
+        .btn-opcion { background: #ffffff; color: #444; border: 2px solid #e0e0e0; padding: 12px 20px; margin: 6px; border-radius: 12px; cursor: pointer; transition: 0.3s; }
+        .seleccionado { background: #6200ea !important; color: white !important; border-color: #6200ea !important; }
+        #btnNo { background: #ff4081; color: white; border: none; }
+        input[type="text"] { width: 100%; padding: 12px; margin-top: 15px; border: 2px solid #e0e0e0; border-radius: 12px; box-sizing: border-box; }
+        .alerta { color: #d9534f; font-size: 0.9em; margin-top: 10px; display: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<form action="https://formspree.io/f/xdarlpld" method="POST" onsubmit="validarEnvio(event)">
+    
+    <div class="pantalla" id="step1">
+        <h2>¿T'agradaria fer un pla guai?</h2>
+        <button type="button" class="btn-main" onclick="siguiente('step2')">Sí, vull!</button>
+        <button type="button" class="btn-main" id="btnNo" onclick="moverBoton()">No</button>
+        <p id="errorNo" style="color: #ff4081; display: none; font-weight: bold; margin-top: 15px;">Va, no et facis la difícil! 😉</p>
+    </div>
+
+    <div class="pantalla" id="step2" style="display:none;">
+        <p>Quins plans t'agraden?</p>
+        <div id="contenedorBotones">
+            <button type="button" class="btn-opcion" onclick="toggleSeleccion(this, 'Cala')">Anar a alguna cala</button>
+            <button type="button" class="btn-opcion" onclick="toggleSeleccion(this, 'Sopar')">Anar a sopar</button>
+            <button type="button" class="btn-opcion" onclick="toggleSeleccion(this, 'Dinar')">Anar a dinar</button>
+            <button type="button" class="btn-opcion" onclick="toggleSeleccion(this, 'Berenar')">Berenar i passeig</button>
+            <button type="button" class="btn-opcion" onclick="toggleSeleccion(this, 'Chef')">Chef Marc</button>
+        </div>
+        <input type="text" id="nuevoPlanInput" placeholder="Afegeix un altre pla...">
+        <button type="button" class="btn-main" style="width: auto; padding: 10px 20px;" onclick="agregarPlan()">Afegir</button>
+        <button type="button" class="btn-main" style="background: #6200ea; margin-top: 20px;" onclick="validarPaso2()">Següent</button>
+        <p id="alertaPlanes" class="alerta">Si us plau, selecciona almenys un pla.</p>
+    </div>
+
+    <div class="pantalla" id="step3" style="display:none;">
+        <h2 style="margin-bottom: 10px;">Tria el dia</h2>
+        <p>Juliol 2026</p>
+        <div id="calendario" style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin: 20px 0;">
+            <div style="font-size: 12px;">DI</div><div style="font-size: 12px;">DT</div><div style="font-size: 12px;">DC</div><div style="font-size: 12px;">DJ</div><div style="font-size: 12px;">DV</div><div style="font-size: 12px;">DS</div><div style="font-size: 12px;">DG</div>
+            <script>
+                for (let i = 1; i <= 31; i++) {
+                    let btn = document.createElement("button");
+                    btn.type = "button"; btn.className = "btn-opcion"; btn.style.padding = "10px 5px"; btn.style.margin = "2px"; btn.innerText = i;
+                    if (i >= 10 && i <= 26) {
+                        btn.onclick = function() {
+                            document.querySelectorAll('#calendario .btn-opcion').forEach(b => b.classList.remove('seleccionado'));
+                            this.classList.add('seleccionado');
+                            document.getElementById('fechaFinal').value = "2026-07-" + (i < 10 ? '0'+i : i);
+                            document.getElementById('alertaFecha').style.display = 'none';
+                        };
+                    } else { btn.style.opacity = "0.3"; btn.style.cursor = "not-allowed"; }
+                    document.getElementById("calendario").appendChild(btn);
+                }
+            </script>
+        </div>
+        <input type="hidden" name="data_seleccionada" id="fechaFinal">
+        <button type="submit" class="btn-main" style="background: #28a745;">Enviar respostes</button>
+        <p id="alertaFecha" class="alerta">Has de triar un dia.</p>
+    </div>
+
+    <input type="hidden" name="plans_seleccionats" id="plansSeleccionats">
+</form>
+
+<div class="pantalla" id="pantallaConfirmacion" style="display:none; text-align: center;">
+    <h2 style="color: #28a745;">Pla enviat! ✅</h2>
+    <p>Moltes gràcies! L'establiment es posarà en contacte amb tu molt aviat per confirmar la quedada.</p>
+</div>
+
+<script>
+    let seleccionados = [];
+
+    function siguiente(id) {
+        document.querySelectorAll('.pantalla').forEach(p => p.style.display = 'none');
+        document.getElementById(id).style.display = 'block';
+    }
+
+    function validarPaso2() {
+        if (seleccionados.length > 0) {
+            siguiente('step3');
+        } else {
+            document.getElementById('alertaPlanes').style.display = 'block';
+        }
+    }
+
+    // Aquesta funció substitueix l'enviament tradicional per un d'AJAX
+    async function validarEnvio(event) {
+        // Evitem que el formulari s'enviï de forma clàssica
+        event.preventDefault();
+
+        // Validació de la data
+        if (document.getElementById('fechaFinal').value === "") {
+            document.getElementById('alertaFecha').style.display = 'block';
+            return false;
+        }
+
+        const form = event.target;
+        const data = new FormData(form);
+
+        // Enviem les dades a Formspree
+        const response = await fetch(form.action, {
+            method: form.method,
+            body: data,
+            headers: {
+                'Accept': 'application/json'
+            }
+        });
+
+        if (response.ok) {
+            // Si tot ha anat bé, amaguem el formulari i mostrem el nostre missatge
+            form.style.display = 'none';
+            document.getElementById('pantallaConfirmacion').style.display = 'block';
+        } else {
+            alert("Hi ha hagut un error, torna a intentar-ho.");
+        }
+    }
+
+    function toggleSeleccion(btn, valor) {
+        btn.classList.toggle('seleccionado');
+        if (seleccionados.includes(valor)) {
+            seleccionados = seleccionados.filter(item => item !== valor);
+        } else {
+            seleccionados.push(valor);
+        }
+        document.getElementById('plansSeleccionats').value = seleccionados.join(', ');
+        if (seleccionados.length > 0) document.getElementById('alertaPlanes').style.display = 'none';
+    }
+
+    function agregarPlan() {
+        const input = document.getElementById('nuevoPlanInput');
+        const valor = input.value.trim();
+        if (valor !== "") {
+            const btn = document.createElement('button');
+            btn.type = 'button'; btn.className = 'btn-opcion'; btn.innerText = valor;
+            btn.onclick = function() { toggleSeleccion(this, valor); };
+            document.getElementById('contenedorBotones').appendChild(btn);
+            input.value = "";
+        }
+    }
+
+    function moverBoton() {
+        document.getElementById('errorNo').style.display = 'block';
+        const btn = document.getElementById('btnNo');
+        btn.style.position = 'fixed';
+        btn.style.top = (Math.random() * 60 + 20) + 'vh';
+        btn.style.left = (Math.random() * 60 + 10) + 'vw';
+    }
+</script>
+
+</body>
+</html>
