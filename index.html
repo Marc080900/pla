@@ -28,7 +28,7 @@
     </div>
 
     <div class="pantalla" id="step2" style="display:none;">
-        <p>Quins plans t'agraden?</p>
+        <p>Quin plan vols fer (Pots triar varis)?</p>
         <div id="contenedorBotones">
             <button type="button" class="btn-opcion" onclick="toggleSeleccion(this, 'Cala')">Anar a alguna cala</button>
             <button type="button" class="btn-opcion" onclick="toggleSeleccion(this, 'Sopar')">Anar a sopar</button>
@@ -42,31 +42,54 @@
         <p id="alertaPlanes" class="alerta">Si us plau, selecciona almenys un pla.</p>
     </div>
 
-    <div class="pantalla" id="step3" style="display:none;">
-        <h2 style="margin-bottom: 10px;">Tria el dia</h2>
-        <p>Juliol 2026</p>
-        <div id="calendario" style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin: 20px 0;">
-            <div style="font-size: 12px;">DI</div><div style="font-size: 12px;">DT</div><div style="font-size: 12px;">DC</div><div style="font-size: 12px;">DJ</div><div style="font-size: 12px;">DV</div><div style="font-size: 12px;">DS</div><div style="font-size: 12px;">DG</div>
-            <script>
-                for (let i = 1; i <= 31; i++) {
-                    let btn = document.createElement("button");
-                    btn.type = "button"; btn.className = "btn-opcion"; btn.style.padding = "10px 5px"; btn.style.margin = "2px"; btn.innerText = i;
-                    if (i >= 10 && i <= 26) {
-                        btn.onclick = function() {
-                            document.querySelectorAll('#calendario .btn-opcion').forEach(b => b.classList.remove('seleccionado'));
-                            this.classList.add('seleccionado');
-                            document.getElementById('fechaFinal').value = "2026-07-" + (i < 10 ? '0'+i : i);
-                            document.getElementById('alertaFecha').style.display = 'none';
-                        };
-                    } else { btn.style.opacity = "0.3"; btn.style.cursor = "not-allowed"; }
-                    document.getElementById("calendario").appendChild(btn);
-                }
-            </script>
+     <div class="pantalla" id="step3" style="display:none;">
+            <h2 style="margin-bottom: 10px;">Tria el dia</h2>
+            <p>Juliol 2026</p>
+            <div id="calendario" style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin: 20px 0;">
+                <div style="font-size: 12px; font-weight: bold;">DL</div>
+                <div style="font-size: 12px; font-weight: bold;">DT</div>
+                <div style="font-size: 12px; font-weight: bold;">DC</div>
+                <div style="font-size: 12px; font-weight: bold;">DJ</div>
+                <div style="font-size: 12px; font-weight: bold;">DV</div>
+                <div style="font-size: 12px; font-weight: bold;">DS</div>
+                <div style="font-size: 12px; font-weight: bold;">DG</div>
+                
+                <script>
+                    const cal = document.getElementById("calendario");
+                    
+                    // Joliol 2026 comença en dimecres: deixem buits DL i DT (2 posicions)
+                    for (let j = 0; j < 2; j++) {
+                        cal.appendChild(document.createElement("div"));
+                    }
+
+                    for (let i = 1; i <= 31; i++) {
+                        let btn = document.createElement("button");
+                        btn.type = "button"; 
+                        btn.className = "btn-opcion"; 
+                        btn.style.padding = "10px 5px"; 
+                        btn.style.margin = "2px"; 
+                        btn.innerText = i;
+
+                        if (i >= 11 && i <= 26) {
+                            btn.onclick = function() {
+                                document.querySelectorAll('#calendario .btn-opcion').forEach(b => b.classList.remove('seleccionado'));
+                                this.classList.add('seleccionado');
+                                document.getElementById('fechaFinal').value = "2026-07-" + (i < 10 ? '0'+i : i);
+                                document.getElementById('alertaFecha').style.display = 'none';
+                            };
+                        } else {
+                            btn.style.opacity = "0.2"; 
+                            btn.style.cursor = "not-allowed";
+                            btn.disabled = true;
+                        }
+                        cal.appendChild(btn);
+                    }
+                </script>
+            </div>
+            <input type="hidden" name="data_seleccionada" id="fechaFinal">
+            <button type="submit" class="btn-main" style="background: #28a745;">Enviar respostes</button>
+            <p id="alertaFecha" class="alerta">Has de triar un dia.</p>
         </div>
-        <input type="hidden" name="data_seleccionada" id="fechaFinal">
-        <button type="submit" class="btn-main" style="background: #28a745;">Enviar respostes</button>
-        <p id="alertaFecha" class="alerta">Has de triar un dia.</p>
-    </div>
 
     <input type="hidden" name="plans_seleccionats" id="plansSeleccionats">
 </form>
